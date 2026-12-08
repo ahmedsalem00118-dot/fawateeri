@@ -180,7 +180,7 @@
     <div class="field"><div class="flabel">مفتاح Gemini (لقراءة الفواتير بالذكاء الاصطناعي)</div><input id="f-key" type="password" placeholder="الصق المفتاح هنا"></div>
   </div>
   <div class="actions"><button class="btn-save" onclick="saveKey()">حفظ المفتاح</button></div>
-  <div class="note" id="ver" style="text-align:center;direction:ltr">v1.3 (build 4)</div>
+  <div class="note" id="ver" style="text-align:center;direction:ltr">v1.4 (build 5)</div>
   <div class="note">المفتاح بيتحفظ على موبايلك بس ومبيتبعتش لأي حد غير Google وقت قراءة الفاتورة. من غير مفتاح تقدر تضيف الفواتير والأصناف يدويًا.<br><br>كل بياناتك وصور فواتيرك محفوظة على موبايلك بس، ومفيش حساب ولا سيرفر.</div>
 </div>
 
@@ -486,7 +486,10 @@ function tryGemini(key, idx, b64){
     return r.json().catch(function(){ return {}; }).then(function(j){
       if(!r.ok){
         var msg = (j.error && j.error.message) || '';
-        if((r.status===404 || (j.error && j.error.status==='NOT_FOUND')) && idx+1<GEMINI_MODELS.length) return tryGemini(key, idx+1, b64);
+        if([404,429,500,502,503,504].indexOf(r.status)>=0 && idx+1<GEMINI_MODELS.length){
+          var bd=document.getElementById('badge'); if(bd) bd.textContent='Gemini مشغول، بجرّب موديل تاني...';
+          return new Promise(function(ok){ setTimeout(ok, 1200*(idx+1)); }).then(function(){ return tryGemini(key, idx+1, b64); });
+        }
         var e = new Error(geminiReason(r.status, msg)); e.reason = true; e.detail = 'HTTP '+r.status+' '+((j.error&&j.error.status)||''); throw e;
       }
       return j;
@@ -498,6 +501,9 @@ function showDetail(t){
   var d=document.getElementById('badge-detail');
   if(!d){ d=document.createElement('div'); d.id='badge-detail'; d.style.cssText='font-size:10px;color:#9aa0a8;text-align:center;direction:ltr;padding:4px 18px;word-break:break-all'; var w=document.getElementById('review-img-wrap'); w.parentNode.insertBefore(d,w.nextSibling); }
   d.textContent=t;
+  var rb=document.getElementById('badge-retry');
+  if(!rb){ rb=document.createElement('button'); rb.id='badge-retry'; rb.textContent='↻ جرّب القراءة تاني'; rb.style.cssText='display:none;margin:4px auto 0;background:#fff;border:1.5px solid #12a15f;color:#0b7a4b;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:700;font-family:inherit'; rb.onclick=function(){ rb.style.display='none'; var k=(localStorage.getItem('gemini_key')||'').replace(/\s+/g,''); var b=document.getElementById('badge'); if(b) b.textContent='جاري القراءة...'; if(k && pendingImg) readWithGemini(k); }; d.parentNode.insertBefore(rb,d.nextSibling); }
+  rb.style.display = /HTTP|Error|parse|Load|model/.test(t) && !/^model /.test(t) ? 'block' : 'none';
 }
 function readWithGemini(key){
   var badge = document.getElementById('badge');
