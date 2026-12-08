@@ -180,7 +180,7 @@
     <div class="field"><div class="flabel">مفتاح Gemini (لقراءة الفواتير بالذكاء الاصطناعي)</div><input id="f-key" type="password" placeholder="الصق المفتاح هنا"></div>
   </div>
   <div class="actions"><button class="btn-save" onclick="saveKey()">حفظ المفتاح</button></div>
-  <div class="note" id="ver" style="text-align:center;direction:ltr">v1.5 (build 6)</div>
+  <div class="note" id="ver" style="text-align:center;direction:ltr">v1.6 (build 7)</div>
   <div class="note">المفتاح بيتحفظ على موبايلك بس ومبيتبعتش لأي حد غير Google وقت قراءة الفاتورة. من غير مفتاح تقدر تضيف الفواتير والأصناف يدويًا.<br><br>كل بياناتك وصور فواتيرك محفوظة على موبايلك بس، ومفيش حساب ولا سيرفر.</div>
 </div>
 
@@ -475,18 +475,21 @@ function parseGeminiText(txt){
 }
 
 var attemptLog = [];
-function tryGemini(key, idx, b64){
+function tryGemini(key, idx, b64, mode){
+  mode = mode || 'hdr';
   var model = GEMINI_MODELS[idx];
   var ctl = (typeof AbortController!=='undefined') ? new AbortController() : null;
   var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 40000) : null;
   var t0 = Date.now();
   function next(why){
-    attemptLog.push(model+': '+why+' ('+Math.round((Date.now()-t0)/1000)+'s)');
+    attemptLog.push(model+(mode==='q'?'(url)':'')+': '+why+' ('+Math.round((Date.now()-t0)/1000)+'s)');
     var bd=document.getElementById('badge'); if(bd) bd.textContent='مشكلة مؤقتة، بجرّب موديل تاني...';
     return new Promise(function(ok){ setTimeout(ok, 1200*(idx+1)); }).then(function(){ return tryGemini(key, idx+1, b64); });
   }
-  return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent', {
-    method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key}, signal: ctl ? ctl.signal : undefined,
+  var url = 'https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent' + (mode==='q' ? '?key='+encodeURIComponent(key) : '');
+  var hdrs = {'Content-Type':'application/json'}; if(mode!=='q') hdrs['x-goog-api-key']=key;
+  return fetch(url, {
+    method:'POST', headers:hdrs, signal: ctl ? ctl.signal : undefined,
     body: JSON.stringify({
       contents:[{parts:[{text:GEMINI_PROMPT},{inline_data:{mime_type:'image/jpeg', data:b64}}]}],
       generationConfig:{responseMimeType:'application/json'}
@@ -504,6 +507,10 @@ function tryGemini(key, idx, b64){
     });
   }, function(err){
     if(timer) clearTimeout(timer);
+    if(mode==='hdr'){
+      attemptLog.push(model+'(header): '+(err&&err.name||'Error')+' '+(err&&err.message||'')+' ('+Math.round((Date.now()-t0)/1000)+'s)');
+      return new Promise(function(ok){ setTimeout(ok, 800); }).then(function(){ return tryGemini(key, idx, b64, 'q'); });
+    }
     if(idx+1<GEMINI_MODELS.length) return next((err&&err.name==='AbortError')?'timeout 40s':(err&&err.name||'Error')+' '+(err&&err.message||''));
     attemptLog.push(model+': '+(err&&err.name||'Error')+' '+(err&&err.message||'')+' ('+Math.round((Date.now()-t0)/1000)+'s)');
     throw err;
@@ -548,7 +555,7 @@ function readWithGemini(key){
   }).catch(function(e){
     var det = (e && e.name ? e.name : 'Error') + (e && e.detail ? ' ' + e.detail : (e && !e.reason && e.message ? ': ' + String(e.message).slice(0,60) : ''));
     if(e && e.reason) badge.textContent = e.message;
-    else badge.textContent = 'تعذّر الاتصال بـ Gemini، أدخل يدويًا';
+    else badge.textContent = 'الاتصال بـ Gemini اتقفل (غالبًا VPN/مانع إعلانات)، أدخل يدويًا';
     showDetail(det+' | '+attemptLog.join(' > '));
   });
 }
