@@ -180,6 +180,7 @@
     <div class="field"><div class="flabel">مفتاح Gemini (لقراءة الفواتير بالذكاء الاصطناعي)</div><input id="f-key" type="password" placeholder="الصق المفتاح هنا"></div>
   </div>
   <div class="actions"><button class="btn-save" onclick="saveKey()">حفظ المفتاح</button></div>
+  <div class="note" id="ver" style="text-align:center;direction:ltr">v1.3 (build 4)</div>
   <div class="note">المفتاح بيتحفظ على موبايلك بس ومبيتبعتش لأي حد غير Google وقت قراءة الفاتورة. من غير مفتاح تقدر تضيف الفواتير والأصناف يدويًا.<br><br>كل بياناتك وصور فواتيرك محفوظة على موبايلك بس، ومفيش حساب ولا سيرفر.</div>
 </div>
 
@@ -432,8 +433,10 @@ document.getElementById('file').addEventListener('change', function(e){
       pendingImg = c.toDataURL('image/jpeg',0.7);
       openReviewWithImage();
     };
+    img.onerror = function(){ toast('الصورة مش مدعومة، جرّب صورة JPG/PNG'); };
     img.src = reader.result;
   };
+  reader.onerror = function(){ toast('تعذّر فتح الملف'); };
   reader.readAsDataURL(f);
 });
 
@@ -484,16 +487,24 @@ function tryGemini(key, idx, b64){
       if(!r.ok){
         var msg = (j.error && j.error.message) || '';
         if((r.status===404 || (j.error && j.error.status==='NOT_FOUND')) && idx+1<GEMINI_MODELS.length) return tryGemini(key, idx+1, b64);
-        var e = new Error(geminiReason(r.status, msg)); e.reason = true; throw e;
+        var e = new Error(geminiReason(r.status, msg)); e.reason = true; e.detail = 'HTTP '+r.status+' '+((j.error&&j.error.status)||''); throw e;
       }
       return j;
     });
   });
 }
 
+function showDetail(t){
+  var d=document.getElementById('badge-detail');
+  if(!d){ d=document.createElement('div'); d.id='badge-detail'; d.style.cssText='font-size:10px;color:#9aa0a8;text-align:center;direction:ltr;padding:4px 18px;word-break:break-all'; var w=document.getElementById('review-img-wrap'); w.parentNode.insertBefore(d,w.nextSibling); }
+  d.textContent=t;
+}
 function readWithGemini(key){
-  var b64 = pendingImg.split(',')[1];
   var badge = document.getElementById('badge');
+  var b64;
+  try { b64 = pendingImg.split(',')[1]; if(!b64) throw new Error('empty image'); }
+  catch(err){ badge.textContent='الصورة ماتحوّلتش، جرّب صورة تانية'; showDetail((err.name||'Error')+': '+err.message); return; }
+  showDetail('model '+GEMINI_MODELS[0]+' | img '+Math.round(b64.length/1024)+'KB');
   tryGemini(key, 0, b64).then(function(j){
     var txt = '';
     try { txt = j.candidates[0].content.parts.map(function(p){return p.text||'';}).join(''); } catch(e){}
@@ -503,7 +514,7 @@ function readWithGemini(key){
     }
     var o;
     try { o = parseGeminiText(txt); }
-    catch(e){ badge.textContent='الرد مش مفهوم، أدخل يدويًا'; return; }
+    catch(e){ badge.textContent='الرد مش مفهوم، أدخل يدويًا'; showDetail('parse: '+txt.slice(0,80)); return; }
     var amt = parseFloat(o.amount);
     if(amt>0) document.getElementById('f-amount').value = amt;
     if(o.merchant) document.getElementById('f-merchant').value = o.merchant;
@@ -515,8 +526,10 @@ function readWithGemini(key){
     badge.textContent='✓ تمت القراءة';
     updateSumLine();
   }).catch(function(e){
+    var det = (e && e.name ? e.name : 'Error') + (e && e.detail ? ' ' + e.detail : (e && !e.reason && e.message ? ': ' + String(e.message).slice(0,60) : ''));
     if(e && e.reason) badge.textContent = e.message;
-    else badge.textContent = 'مفيش اتصال بـ Gemini، راجع النت وأدخل يدويًا';
+    else badge.textContent = 'تعذّر الاتصال بـ Gemini، أدخل يدويًا';
+    showDetail(det);
   });
 }
 
@@ -548,7 +561,9 @@ function saveKey(){
 }
 
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-  navigator.serviceWorker.register('sw.js').catch(function(){});
+  navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(function(r){ r.update(); }).catch(function(){});
+  var hadCtl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){ if(hadCtl && !window.__rl){ window.__rl=1; location.reload(); } });
 }
 renderHome();
 </script>
