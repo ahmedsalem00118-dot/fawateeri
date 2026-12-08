@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="فواتيري">
+<meta name="theme-color" content="#f6f7f9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>فواتيري</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Noto Kufi Arabic','Segoe UI',Tahoma,sans-serif; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body { background:#f6f7f9; color:#1c1e21; overflow:hidden; }
+  .view { display:none; height:100%; overflow-y:auto; padding-bottom:110px; }
+  .view.active { display:block; }
+  .statuspad { height:28px; }
+  .header { padding:10px 20px 6px; display:flex; align-items:center; justify-content:space-between; }
+  .appname { font-size:22px; font-weight:800; color:#0b7a4b; }
+  .total-card { margin:14px 18px; background:linear-gradient(135deg,#0b7a4b,#12a15f); border-radius:22px; padding:22px 20px; color:#fff; }
+  .total-card .label { font-size:13px; opacity:.85; }
+  .total-card .amount { font-size:34px; font-weight:800; margin-top:4px; }
+  .total-card .amount small { font-size:16px; font-weight:600; }
+  .total-card .sub { font-size:12px; opacity:.85; margin-top:8px; }
+  .section-title { padding:6px 22px 10px; font-size:15px; font-weight:700; color:#444; }
+  .row { display:flex; align-items:center; background:#fff; margin:0 18px 10px; border-radius:16px; padding:13px 14px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .row .thumb { width:42px; height:42px; border-radius:12px; margin-left:12px; flex-shrink:0; object-fit:cover; background:#e8f5ee; }
+  .row .ph { width:42px; height:42px; border-radius:12px; margin-left:12px; flex-shrink:0; background:#e8f5ee; display:flex; align-items:center; justify-content:center; color:#0b7a4b; font-weight:800; }
+  .row .info { flex:1; min-width:0; }
+  .row .name { font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row .date { font-size:11px; color:#8a8f98; margin-top:2px; }
+  .row .amt { font-size:15px; font-weight:800; color:#0b7a4b; }
+  .row .del { color:#c0392b; font-size:12px; margin-right:10px; padding:6px; }
+  .empty { text-align:center; color:#9aa0a8; font-size:13px; padding:30px 20px; }
+  .fab { position:fixed; bottom:96px; left:50%; transform:translateX(-50%); background:#0b7a4b; color:#fff; border:none; border-radius:999px; padding:16px 30px; font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px; box-shadow:0 6px 18px rgba(11,122,75,.4); z-index:5; }
+  .tabbar { position:fixed; bottom:0; width:100%; height:78px; background:#fff; display:flex; border-top:1px solid #eceef1; z-index:6; }
+  .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:11px; color:#9aa0a8; }
+  .tab.active { color:#0b7a4b; font-weight:700; }
+  .tab svg { width:22px; height:22px; }
+  .topbar { display:flex; align-items:center; padding:8px 16px; gap:14px; }
+  .back { width:36px; height:36px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:0 1px 3px rgba(0,0,0,.08); border:none; }
+  .title { font-size:17px; font-weight:700; }
+  .receipt { margin:14px 18px 6px; background:#fff; border-radius:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); display:flex; align-items:center; justify-content:center; min-height:200px; max-height:300px; overflow:hidden; position:relative; }
+  .receipt img { width:100%; max-height:300px; object-fit:contain; }
+  .scan-badge { position:absolute; top:12px; right:12px; background:#0b7a4b; color:#fff; font-size:11px; font-weight:700; border-radius:999px; padding:5px 12px; }
+  .fields { margin:14px 18px; }
+  .field { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .field .flabel { font-size:11px; color:#8a8f98; margin-bottom:4px; }
+  .field input { width:100%; border:none; outline:none; font-size:17px; font-weight:700; color:#1c1e21; background:transparent; font-family:inherit; }
+  .field input.amt { color:#0b7a4b; font-size:22px; }
+  .actions { display:flex; gap:12px; padding:6px 18px; }
+  .btn-save { flex:1.6; background:#0b7a4b; color:#fff; border:none; border-radius:16px; padding:16px; font-size:16px; font-weight:700; box-shadow:0 6px 16px rgba(11,122,75,.35); }
+  .btn-retry { flex:1; background:#fff; color:#0b7a4b; border:1.5px solid #0b7a4b; border-radius:16px; padding:16px; font-size:15px; font-weight:700; }
+  .year-card { margin:8px 18px 14px; background:#fff; border-radius:18px; padding:16px 18px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .year-card .yl { font-size:13px; color:#8a8f98; }
+  .year-card .yv { font-size:24px; font-weight:800; }
+  .year-card .yv small { font-size:13px; font-weight:600; color:#8a8f98; }
+  .mrow { display:flex; align-items:center; background:#fff; margin:0 18px 10px; border-radius:16px; padding:14px 16px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .mrow.current { border:1.5px solid #0b7a4b; }
+  .mrow .minfo { flex:1; }
+  .mrow .mname { font-size:15px; font-weight:700; }
+  .mrow .mcount { font-size:11px; color:#8a8f98; margin-top:2px; }
+  .bar-wrap { width:100px; height:8px; background:#eef0f3; border-radius:99px; margin:0 12px; overflow:hidden; }
+  .bar { height:100%; background:#12a15f; border-radius:99px; }
+  .mrow .mamt { font-size:15px; font-weight:800; min-width:52px; text-align:left; }
+  .note { font-size:12px; color:#8a8f98; padding:4px 22px 14px; line-height:1.8; }
+  .link { color:#0b7a4b; }
+  .spinner { display:none; text-align:center; padding:10px; color:#0b7a4b; font-size:13px; font-weight:700; }
+  .toast { position:fixed; bottom:190px; left:50%; transform:translateX(-50%); background:#1c1e21; color:#fff; font-size:13px; padding:10px 20px; border-radius:999px; display:none; z-index:9; }
+  .manual { text-align:center; padding:10px 0 0; }
+  .manual button { background:none; border:none; color:#0b7a4b; font-size:13px; font-weight:600; text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="view active" id="v-home">
+  <div class="statuspad"></div>
+  <div class="header"><div class="appname">فواتيري</div></div>
+  <div class="total-card">
+    <div class="label" id="home-month-label">مصاريف الشهر</div>
+    <div class="amount"><span id="home-total">0</span> <small>ريال</small></div>
+    <div class="sub" id="home-sub">لا توجد فواتير بعد</div>
+  </div>
+  <div class="section-title">آخر الفواتير</div>
+  <div id="home-list"></div>
+  <div class="manual"><button onclick="openManual()">أو أضف فاتورة يدويًا من غير صورة</button></div>
+</div>
+
+<!-- REVIEW -->
+<div class="view" id="v-review">
+  <div class="statuspad"></div>
+  <div class="topbar"><button class="back" onclick="go('v-home')">→</button><div class="title">راجع الفاتورة</div></div>
+  <div class="receipt" id="review-img-wrap"><span style="color:#9aa0a8;font-size:13px">إدخال يدوي</span></div>
+  <div class="spinner" id="spin">بيقرأ الفاتورة...</div>
+  <div class="fields">
+    <div class="field"><div class="flabel">المبلغ (ريال)</div><input class="amt" id="f-amount" type="number" inputmode="decimal" step="0.01" placeholder="0.00"></div>
+    <div class="field"><div class="flabel">المحل</div><input id="f-merchant" type="text" placeholder="اسم المحل"></div>
+    <div class="field"><div class="flabel">التاريخ</div><input id="f-date" type="date"></div>
+  </div>
+  <div class="actions">
+    <button class="btn-save" onclick="saveInvoice()">حفظ ✓</button>
+    <button class="btn-retry" onclick="retake()">إعادة التصوير</button>
+  </div>
+  <div class="note" style="margin-top:14px">القراءة بالذكاء الاصطناعي ممكن تغلط، راجع المبلغ قبل الحفظ.</div>
+</div>
+
+<!-- MONTHS -->
+<div class="view" id="v-months">
+  <div class="statuspad"></div>
+  <div class="header"><div class="appname">الشهور</div></div>
+  <div class="year-card"><div class="yl" id="year-label">إجمالي السنة</div><div class="yv"><span id="year-total">0</span> <small>ريال</small></div></div>
+  <div id="months-list"></div>
+</div>
+
+<!-- MONTH DETAIL -->
+<div class="view" id="v-detail">
+  <div class="statuspad"></div>
+  <div class="topbar"><button class="back" onclick="go('v-months')">→</button><div class="title" id="detail-title">الشهر</div></div>
+  <div id="detail-list"></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="view" id="v-settings">
+  <div class="statuspad"></div>
+  <div class="header"><div class="appname">الإعدادات</div></div>
+  <div class="fields" style="margin-top:8px">
+    <div class="field"><div class="flabel">مفتاح Gemini (لقراءة الفواتير بالذكاء الاصطناعي)</div><input id="f-key" type="password" placeholder="الصق المفتاح هنا"></div>
+  </div>
+  <div class="actions"><button class="btn-save" onclick="saveKey()">حفظ المفتاح</button></div>
+  <div class="note">المفتاح بيتحفظ على موبايلك بس ومبيتبعتش لأي حد غير Google وقت قراءة الفاتورة. من غير مفتاح تقدر تضيف الفواتير يدويًا.<br><br>كل بياناتك وصور فواتيرك محفوظة على موبايلك بس، ومفيش حساب ولا سيرفر.</div>
+</div>
+
+<button class="fab" id="fab" onclick="pickImage()">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+  صوّر فاتورة
+</button>
+
+<div class="tabbar">
+  <div class="tab active" id="t-home" onclick="go('v-home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>
+    الرئيسية</div>
+  <div class="tab" id="t-months" onclick="go('v-months')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+    الشهور</div>
+  <div class="tab" id="t-settings" onclick="go('v-settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+    الإعدادات</div>
+</div>
+
+<input type="file" id="file" accept="image/*" capture="environment" style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+var pendingImg = null;
+
+function invoices(){ try { return JSON.parse(localStorage.getItem('invoices')||'[]'); } catch(e){ return []; } }
+function setInvoices(l){ localStorage.setItem('invoices', JSON.stringify(l)); }
+function fmt(n){ return (Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}); }
+function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(function(){t.style.display='none';},2200); }
+function esc(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function go(id){
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  var tab = id==='v-home' ? 't-home' : id==='v-months'||id==='v-detail' ? 't-months' : id==='v-settings' ? 't-settings' : null;
+  if(tab) document.getElementById(tab).classList.add('active');
+  document.getElementById('fab').style.display = (id==='v-home') ? 'flex' : 'none';
+  if(id==='v-home') renderHome();
+  if(id==='v-months') renderMonths();
+  if(id==='v-settings') document.getElementById('f-key').value = localStorage.getItem('gemini_key')||'';
+}
+
+function monthKey(d){ return d.slice(0,7); }
+function monthName(key){ var p=key.split('-'); return MONTHS[parseInt(p[1],10)-1]+' '+p[0]; }
+
+function renderHome(){
+  var list = invoices();
+  var now = new Date();
+  var key = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  var prev = new Date(now.getFullYear(), now.getMonth()-1, 1);
+  var pkey = prev.getFullYear()+'-'+String(prev.getMonth()+1).padStart(2,'0');
+  var cur=0, cnt=0, prv=0;
+  list.forEach(function(i){ var k=monthKey(i.date); if(k===key){cur+=i.amount;cnt++;} else if(k===pkey){prv+=i.amount;} });
+  document.getElementById('home-month-label').textContent = 'مصاريف '+MONTHS[now.getMonth()];
+  document.getElementById('home-total').textContent = fmt(cur);
+  var sub = cnt+' فاتورة';
+  if(prv>0){ var pct = Math.round((cur-prv)/prv*100); sub += ' • '+(pct>=0?'أعلى':'أقل')+' من '+MONTHS[prev.getMonth()]+' بـ '+Math.abs(pct)+'%'; }
+  if(cnt===0) sub = 'لا توجد فواتير بعد';
+  document.getElementById('home-sub').textContent = sub;
+  var el = document.getElementById('home-list');
+  var recent = list.slice().sort(function(a,b){ return b.id-a.id; }).slice(0,8);
+  el.innerHTML = recent.length ? '' : '<div class="empty">صوّر أول فاتورة وابدأ تتبع مصاريفك</div>';
+  recent.forEach(function(i){ el.appendChild(invoiceRow(i,false)); });
+}
+
+function invoiceRow(i, canDelete){
+  var d = document.createElement('div'); d.className='row';
+  var img = i.img ? '<img class="thumb" src="'+i.img+'">' : '<div class="ph">'+esc((i.merchant||'؟').charAt(0))+'</div>';
+  d.innerHTML = img+'<div class="info"><div class="name">'+esc(i.merchant||'بدون اسم')+'</div><div class="date">'+i.date+'</div></div><div class="amt">'+fmt(i.amount)+'</div>';
+  if(canDelete){
+    var del = document.createElement('button'); del.className='del'; del.textContent='حذف';
+    del.onclick=function(){
+      if(del.dataset.armed){ setInvoices(invoices().filter(function(x){return x.id!==i.id;})); renderDetail(curDetailKey); renderHome(); }
+      else { del.dataset.armed='1'; del.textContent='تأكيد؟'; del.style.fontWeight='800'; setTimeout(function(){ if(del.isConnected){ del.dataset.armed=''; del.textContent='حذف'; del.style.fontWeight='400'; } },2500); }
+    };
+    d.appendChild(del);
+  }
+  return d;
+}
+
+function renderMonths(){
+  var list = invoices();
+  var byMonth = {};
+  list.forEach(function(i){ var k=monthKey(i.date); byMonth[k]=(byMonth[k]||{total:0,count:0}); byMonth[k].total+=i.amount; byMonth[k].count++; });
+  var keys = Object.keys(byMonth).sort().reverse();
+  var now = new Date(); var curKey = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  var yr = String(now.getFullYear());
+  var yTotal=0; keys.forEach(function(k){ if(k.slice(0,4)===yr) yTotal+=byMonth[k].total; });
+  document.getElementById('year-label').textContent='إجمالي '+yr;
+  document.getElementById('year-total').textContent=fmt(yTotal);
+  var max=0; keys.forEach(function(k){ if(byMonth[k].total>max) max=byMonth[k].total; });
+  var el=document.getElementById('months-list');
+  el.innerHTML = keys.length ? '' : '<div class="empty">لا توجد فواتير بعد</div>';
+  keys.forEach(function(k){
+    var m=byMonth[k];
+    var d=document.createElement('div'); d.className='mrow'+(k===curKey?' current':'');
+    d.innerHTML='<div class="minfo"><div class="mname">'+monthName(k)+'</div><div class="mcount">'+m.count+' فاتورة</div></div><div class="bar-wrap"><div class="bar" style="width:'+Math.max(6,Math.round(m.total/max*100))+'%"></div></div><div class="mamt">'+fmt(m.total)+'</div>';
+    d.onclick=function(){ renderDetail(k); go('v-detail'); };
+    el.appendChild(d);
+  });
+}
+
+var curDetailKey=null;
+function renderDetail(k){
+  curDetailKey=k;
+  document.getElementById('detail-title').textContent=monthName(k);
+  var el=document.getElementById('detail-list');
+  el.innerHTML='';
+  var rows = invoices().filter(function(i){ return monthKey(i.date)===k; }).sort(function(a,b){ return b.date.localeCompare(a.date); });
+  if(!rows.length){ el.innerHTML='<div class="empty">لا توجد فواتير في الشهر ده</div>'; return; }
+  rows.forEach(function(i){ el.appendChild(invoiceRow(i,true)); });
+}
+
+function pickImage(){ document.getElementById('file').click(); }
+function retake(){ pendingImg=null; pickImage(); }
+function openManual(){
+  pendingImg=null;
+  document.getElementById('review-img-wrap').innerHTML='<span style="color:#9aa0a8;font-size:13px">إدخال يدوي</span>';
+  document.getElementById('f-amount').value='';
+  document.getElementById('f-merchant').value='';
+  document.getElementById('f-date').value=new Date().toISOString().slice(0,10);
+  go('v-review');
+}
+
+document.getElementById('file').addEventListener('change', function(e){
+  var f = e.target.files[0];
+  e.target.value='';
+  if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max=1024, w=img.width, h=img.height;
+      var scale = Math.min(1, max/Math.max(w,h));
+      var c=document.createElement('canvas'); c.width=Math.round(w*scale); c.height=Math.round(h*scale);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      pendingImg = c.toDataURL('image/jpeg',0.7);
+      openReviewWithImage();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+});
+
+function openReviewWithImage(){
+  document.getElementById('review-img-wrap').innerHTML='<img src="'+pendingImg+'"><div class="scan-badge" id="badge">جاري القراءة...</div>';
+  document.getElementById('f-amount').value='';
+  document.getElementById('f-merchant').value='';
+  document.getElementById('f-date').value=new Date().toISOString().slice(0,10);
+  go('v-review');
+  var key = localStorage.getItem('gemini_key');
+  if(!key){ document.getElementById('badge').textContent='أدخل المبلغ يدويًا'; toast('مفيش مفتاح Gemini، دخّله من الإعدادات'); return; }
+  readWithGemini(key);
+}
+
+function readWithGemini(key){
+  var b64 = pendingImg.split(',')[1];
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key), {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      contents:[{parts:[
+        {text:'اقرأ صورة الفاتورة دي ورجّع JSON بس بالشكل ده: {"amount": رقم الإجمالي النهائي, "merchant": "اسم المحل", "date": "YYYY-MM-DD"}. لو قيمة مش واضحة سيبها فاضية. متكتبش أي حاجة غير الـ JSON.'},
+        {inline_data:{mime_type:'image/jpeg', data:b64}}
+      ]}],
+      generationConfig:{responseMimeType:'application/json'}
+    })
+  }).then(function(r){ return r.json(); }).then(function(j){
+    var txt = '';
+    try { txt = j.candidates[0].content.parts[0].text; } catch(e){}
+    var badge = document.getElementById('badge');
+    try {
+      txt = txt.replace(/```json|```/g,'').trim();
+      var o = JSON.parse(txt);
+      if(o.amount) document.getElementById('f-amount').value = o.amount;
+      if(o.merchant) document.getElementById('f-merchant').value = o.merchant;
+      if(o.date && /^\d{4}-\d{2}-\d{2}/.test(o.date)) document.getElementById('f-date').value = o.date.slice(0,10);
+      badge.textContent='✓ تمت القراءة';
+    } catch(e){
+      badge.textContent='القراءة فشلت، أدخل يدويًا';
+    }
+  }).catch(function(){
+    document.getElementById('badge').textContent='مفيش نت، أدخل يدويًا';
+  });
+}
+
+function saveInvoice(){
+  var amount = parseFloat(document.getElementById('f-amount').value);
+  if(!(amount>0)){ toast('اكتب المبلغ الأول'); return; }
+  var merchant = document.getElementById('f-merchant').value.trim();
+  var date = document.getElementById('f-date').value || new Date().toISOString().slice(0,10);
+  var list = invoices();
+  var inv = { id: Date.now(), amount: amount, merchant: merchant, date: date, img: pendingImg||null };
+  list.push(inv);
+  try { setInvoices(list); }
+  catch(e) {
+    inv.img = null;
+    try { setInvoices(list); toast('المساحة ممتلئة، اتحفظت من غير الصورة'); }
+    catch(e2){ toast('المساحة ممتلئة، امسح فواتير قديمة'); return; }
+    pendingImg=null; go('v-home'); return;
+  }
+  pendingImg=null;
+  toast('اتحفظت ✓');
+  go('v-home');
+}
+
+function saveKey(){
+  localStorage.setItem('gemini_key', document.getElementById('f-key').value.trim());
+  toast('المفتاح اتحفظ ✓');
+}
+
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+renderHome();
+</script>
+</body>
+</html>
