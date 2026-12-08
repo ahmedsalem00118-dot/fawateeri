@@ -14,7 +14,12 @@
 <title>فواتيري</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Noto Kufi Arabic','Segoe UI',Tahoma,sans-serif; -webkit-tap-highlight-color:transparent; }
-  html,body { height:100%; }
+  html,body { height:100%; width:100%; max-width:100vw; overflow-x:hidden; }
+  .view { max-width:100vw; overflow-x:hidden; }
+  .view > * { max-width:100%; }
+  input { min-width:0; max-width:100%; }
+  input[type=date] { -webkit-appearance:none; appearance:none; min-height:24px; }
+  .receipt img { max-width:100%; height:auto; min-width:0; }
   body { background:#f6f7f9; color:#1c1e21; overflow:hidden; }
   .view { display:none; height:100%; overflow-y:auto; padding-bottom:110px; }
   .view.active { display:block; }
@@ -46,8 +51,8 @@
   .back { width:36px; height:36px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:0 1px 3px rgba(0,0,0,.08); border:none; }
   .title { font-size:17px; font-weight:700; }
   .receipt { margin:14px 18px 6px; background:#fff; border-radius:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); display:flex; align-items:center; justify-content:center; min-height:160px; max-height:260px; overflow:hidden; position:relative; }
-  .receipt img { width:100%; max-height:260px; object-fit:contain; }
-  .scan-badge { position:absolute; top:12px; right:12px; background:#0b7a4b; color:#fff; font-size:11px; font-weight:700; border-radius:999px; padding:5px 12px; }
+  .receipt img { width:100%; max-width:100%; max-height:260px; object-fit:contain; display:block; }
+  .scan-badge { position:absolute; top:12px; right:12px; max-width:calc(100% - 24px); line-height:1.5; background:#0b7a4b; color:#fff; font-size:11px; font-weight:700; border-radius:999px; padding:5px 12px; }
   .fields { margin:14px 18px 4px; }
   .field { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
   .field .flabel { font-size:11px; color:#8a8f98; margin-bottom:4px; }
@@ -441,43 +446,77 @@ function openReviewWithImage(){
   document.getElementById('f-date').value=new Date().toISOString().slice(0,10);
   renderItemRows();
   go('v-review');
-  var key = localStorage.getItem('gemini_key');
+  var key = (localStorage.getItem('gemini_key')||'').replace(/\s+/g,'');
   if(!key){ document.getElementById('badge').textContent='أدخل المبلغ يدويًا'; toast('مفيش مفتاح Gemini، دخّله من الإعدادات'); return; }
   readWithGemini(key);
 }
 
-function readWithGemini(key){
-  var b64 = pendingImg.split(',')[1];
-  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key), {
-    method:'POST', headers:{'Content-Type':'application/json'},
+var GEMINI_MODELS = ['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
+var GEMINI_PROMPT = 'اقرأ صورة الفاتورة دي ورجّع JSON بس بالشكل ده: {"amount": رقم الإجمالي النهائي, "merchant": "اسم المحل", "date": "YYYY-MM-DD", "items": [{"name": "اسم الصنف", "price": رقم سعره}]}. ضمّن كل الأصناف اللي تقدر تقراها. لو قيمة مش واضحة سيبها فاضية أو قائمة فاضية. متكتبش أي حاجة غير الـ JSON.';
+
+function geminiReason(status, msg){
+  var m = (msg||'').toLowerCase();
+  if(status===400 && (m.indexOf('api key')>=0 || m.indexOf('api_key')>=0)) return 'المفتاح غلط، راجعه في الإعدادات';
+  if(status===401 || status===403) return 'المفتاح مرفوض أو مش مفعّل (' + status + ')، راجعه في الإعدادات';
+  if(status===429) return 'عدّيت الحد المجاني، جرّب بعد شوية';
+  if(status===404) return 'الموديل مش متاح (404)';
+  if(status>=500) return 'خدمة Gemini مشغولة (' + status + ')، جرّب تاني';
+  return 'خطأ ' + status + ': ' + (msg||'').slice(0,80);
+}
+
+function parseGeminiText(txt){
+  txt = (txt||'').replace(/```json|```/g,'').trim();
+  var i = txt.indexOf('{'), j = txt.lastIndexOf('}');
+  if(i>=0 && j>i) txt = txt.slice(i, j+1);
+  return JSON.parse(txt);
+}
+
+function tryGemini(key, idx, b64){
+  var model = GEMINI_MODELS[idx];
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent', {
+    method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key},
     body: JSON.stringify({
-      contents:[{parts:[
-        {text:'اقرأ صورة الفاتورة دي ورجّع JSON بس بالشكل ده: {"amount": رقم الإجمالي النهائي, "merchant": "اسم المحل", "date": "YYYY-MM-DD", "items": [{"name": "اسم الصنف", "price": رقم سعره}]}. ضمّن كل الأصناف اللي تقدر تقراها. لو قيمة مش واضحة سيبها فاضية أو قائمة فاضية. متكتبش أي حاجة غير الـ JSON.'},
-        {inline_data:{mime_type:'image/jpeg', data:b64}}
-      ]}],
+      contents:[{parts:[{text:GEMINI_PROMPT},{inline_data:{mime_type:'image/jpeg', data:b64}}]}],
       generationConfig:{responseMimeType:'application/json'}
     })
-  }).then(function(r){ return r.json(); }).then(function(j){
-    var txt = '';
-    try { txt = j.candidates[0].content.parts[0].text; } catch(e){}
-    var badge = document.getElementById('badge');
-    try {
-      txt = txt.replace(/```json|```/g,'').trim();
-      var o = JSON.parse(txt);
-      if(o.amount) document.getElementById('f-amount').value = o.amount;
-      if(o.merchant) document.getElementById('f-merchant').value = o.merchant;
-      if(o.date && /^\d{4}-\d{2}-\d{2}/.test(o.date)) document.getElementById('f-date').value = o.date.slice(0,10);
-      if(o.items && o.items.length){
-        pendingItems = o.items.filter(function(it){ return it && (it.name||parseFloat(it.price)>0); }).map(function(it){ return {name: String(it.name||'').slice(0,80), price: it.price||''}; });
-        renderItemRows();
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      if(!r.ok){
+        var msg = (j.error && j.error.message) || '';
+        if((r.status===404 || (j.error && j.error.status==='NOT_FOUND')) && idx+1<GEMINI_MODELS.length) return tryGemini(key, idx+1, b64);
+        var e = new Error(geminiReason(r.status, msg)); e.reason = true; throw e;
       }
-      badge.textContent='✓ تمت القراءة';
-      updateSumLine();
-    } catch(e){
-      badge.textContent='القراءة فشلت، أدخل يدويًا';
+      return j;
+    });
+  });
+}
+
+function readWithGemini(key){
+  var b64 = pendingImg.split(',')[1];
+  var badge = document.getElementById('badge');
+  tryGemini(key, 0, b64).then(function(j){
+    var txt = '';
+    try { txt = j.candidates[0].content.parts.map(function(p){return p.text||'';}).join(''); } catch(e){}
+    if(!txt){
+      var why = (j.promptFeedback && j.promptFeedback.blockReason) ? 'الصورة اتحجبت: '+j.promptFeedback.blockReason : 'Gemini رجّع رد فاضي';
+      badge.textContent = why + '، أدخل يدويًا'; return;
     }
-  }).catch(function(){
-    document.getElementById('badge').textContent='مفيش نت، أدخل يدويًا';
+    var o;
+    try { o = parseGeminiText(txt); }
+    catch(e){ badge.textContent='الرد مش مفهوم، أدخل يدويًا'; return; }
+    var amt = parseFloat(o.amount);
+    if(amt>0) document.getElementById('f-amount').value = amt;
+    if(o.merchant) document.getElementById('f-merchant').value = o.merchant;
+    if(o.date && /^\d{4}-\d{2}-\d{2}/.test(o.date)) document.getElementById('f-date').value = o.date.slice(0,10);
+    if(o.items && o.items.length){
+      pendingItems = o.items.filter(function(it){ return it && (it.name||parseFloat(it.price)>0); }).map(function(it){ return {name: String(it.name||'').slice(0,80), price: it.price||''}; });
+      renderItemRows();
+    }
+    badge.textContent='✓ تمت القراءة';
+    updateSumLine();
+  }).catch(function(e){
+    if(e && e.reason) badge.textContent = e.message;
+    else badge.textContent = 'مفيش اتصال بـ Gemini، راجع النت وأدخل يدويًا';
   });
 }
 
