@@ -98,6 +98,21 @@
   .irow .itotal { text-align:left; }
   .irow .itotal .t { font-size:16px; font-weight:800; color:#0b7a4b; }
   .irow .itotal .l { font-size:10px; color:#8a8f98; }
+  .row { cursor:pointer; }
+  .inv-hero { margin:10px 18px; background:#fff; border-radius:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); padding:16px 18px; }
+  .inv-hero .top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .inv-hero .store { font-size:17px; font-weight:800; min-width:0; word-break:break-word; }
+  .inv-hero .idate { font-size:12px; color:#8a8f98; margin-top:4px; }
+  .inv-hero .itotal { font-size:26px; font-weight:800; color:#0b7a4b; text-align:left; white-space:nowrap; }
+  .inv-hero .icur { font-size:11px; color:#8a8f98; text-align:left; }
+  .inv-photo { width:100%; max-height:150px; object-fit:contain; border-radius:12px; margin-top:12px; background:#f0f2f4; display:block; }
+  .inv-photo.big { max-height:none; }
+  .inv-items { margin:0 18px 8px; background:#fff; border-radius:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .inv-it { display:flex; justify-content:space-between; gap:10px; padding:11px 16px; font-size:14px; border-bottom:1px solid #f0f1f3; }
+  .inv-it:last-child { border:none; }
+  .inv-it b { color:#0b7a4b; white-space:nowrap; }
+  .inv-del { display:block; width:calc(100% - 36px); margin:14px 18px; border:1.5px solid #d93025; color:#d93025; background:#fff; border-radius:14px; padding:13px; font-weight:800; font-size:14px; font-family:inherit; }
+  .edit-btn { margin-right:auto; background:none; border:none; color:#0b7a4b; font-size:14px; font-weight:700; font-family:inherit; padding:6px; }
 </style>
 </head>
 <body>
@@ -153,6 +168,13 @@
   <div id="detail-list"></div>
 </div>
 
+<!-- INVOICE DETAIL -->
+<div class="view" id="v-invoice">
+  <div class="statuspad"></div>
+  <div class="topbar"><button class="back" onclick="closeInvoice()">→</button><div class="title">تفاصيل الفاتورة</div><button class="edit-btn" onclick="editInvoice()">تعديل ✎</button></div>
+  <div id="invoice-body"></div>
+</div>
+
 <!-- ITEMS -->
 <div class="view" id="v-items">
   <div class="statuspad"></div>
@@ -180,7 +202,7 @@
     <div class="field"><div class="flabel">مفتاح Gemini (لقراءة الفواتير بالذكاء الاصطناعي)</div><input id="f-key" type="password" placeholder="الصق المفتاح هنا"></div>
   </div>
   <div class="actions"><button class="btn-save" onclick="saveKey()">حفظ المفتاح</button></div>
-  <div class="note" id="ver" style="text-align:center;direction:ltr">v1.6 (build 7)</div>
+  <div class="note" id="ver" style="text-align:center;direction:ltr">v1.7 (build 8)</div>
   <div class="note">المفتاح بيتحفظ على موبايلك بس ومبيتبعتش لأي حد غير Google وقت قراءة الفاتورة. من غير مفتاح تقدر تضيف الفواتير والأصناف يدويًا.<br><br>كل بياناتك وصور فواتيرك محفوظة على موبايلك بس، ومفيش حساب ولا سيرفر.</div>
 </div>
 
@@ -212,6 +234,7 @@ var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","ي
 var pendingImg = null;
 var pendingItems = [];
 
+var editingId = null, invFrom = 'v-home', curInvId = null;
 function invoices(){ try { return JSON.parse(localStorage.getItem('invoices')||'[]'); } catch(e){ return []; } }
 function setInvoices(l){ localStorage.setItem('invoices', JSON.stringify(l)); }
 function fmt(n){ return (Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}); }
@@ -222,7 +245,8 @@ function go(id){
   document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
-  var tab = id==='v-home' ? 't-home' : id==='v-months'||id==='v-detail' ? 't-months' : id==='v-items'||id==='v-itemdetail' ? 't-items' : id==='v-settings' ? 't-settings' : null;
+  if(id!=='v-review') editingId=null;
+  var tab = id==='v-invoice' ? (invFrom==='v-detail'?'t-months':'t-home') : id==='v-home' ? 't-home' : id==='v-months'||id==='v-detail' ? 't-months' : id==='v-items'||id==='v-itemdetail' ? 't-items' : id==='v-settings' ? 't-settings' : null;
   if(tab) document.getElementById(tab).classList.add('active');
   document.getElementById('fab').style.display = (id==='v-home') ? 'flex' : 'none';
   if(id==='v-home') renderHome();
@@ -259,6 +283,7 @@ function invoiceRow(i, canDelete){
   var img = i.img ? '<img class="thumb" src="'+i.img+'">' : '<div class="ph">'+esc((i.merchant||'؟').charAt(0))+'</div>';
   var itemCount = (i.items && i.items.length) ? ' • '+i.items.length+' صنف' : '';
   d.innerHTML = img+'<div class="info"><div class="name">'+esc(i.merchant||'بدون اسم')+'</div><div class="date">'+i.date+itemCount+'</div></div><div class="amt">'+fmt(i.amount)+'</div>';
+  d.onclick=function(e){ if(e.target.closest && e.target.closest('.del')) return; openInvoice(i.id, canDelete?'v-detail':'v-home'); };
   if(canDelete){
     var del = document.createElement('button'); del.className='del'; del.textContent='حذف';
     del.onclick=function(){
@@ -301,6 +326,51 @@ function renderDetail(k){
   var rows = invoices().filter(function(i){ return monthKey(i.date)===k; }).sort(function(a,b){ return b.date.localeCompare(a.date); });
   if(!rows.length){ el.innerHTML='<div class="empty">لا توجد فواتير في الشهر ده</div>'; return; }
   rows.forEach(function(i){ el.appendChild(invoiceRow(i,true)); });
+}
+
+/* ---------- INVOICE DETAIL ---------- */
+function openInvoice(id, from){
+  var inv = invoices().filter(function(x){ return x.id===id; })[0];
+  if(!inv) return;
+  curInvId = id; if(from) invFrom = from;
+  var items = inv.items || [];
+  var sum = 0; items.forEach(function(it){ sum += parseFloat(it.price)||0; });
+  var warn = items.length && Math.abs(sum-inv.amount) > 0.02;
+  var h = '<div class="inv-hero"><div class="top"><div><div class="store">'+esc(inv.merchant||'بدون اسم')+'</div><div class="idate">'+esc(inv.date)+'</div></div><div><div class="itotal">'+fmt(inv.amount)+'</div><div class="icur">ريال</div></div></div>';
+  if(inv.img) h += '<img class="inv-photo" id="inv-photo" src="'+inv.img+'" onclick="this.classList.toggle(\'big\')">';
+  h += '</div>';
+  h += '<div class="section-title">الأصناف <span class="hint">'+(items.length ? items.length+' صنف' : '')+'</span></div>';
+  if(items.length){
+    h += '<div class="inv-items">'+items.map(function(it){ return '<div class="inv-it"><span>'+esc(it.name||'بدون اسم')+'</span><b>'+fmt(parseFloat(it.price)||0)+'</b></div>'; }).join('')+'</div>';
+    h += '<div class="sum-line'+(warn?' warn':'')+'" style="display:flex"><span>مجموع الأصناف</span><span>'+fmt(sum)+(warn ? ' ≠ '+fmt(inv.amount)+' (راجع الإجمالي)' : ' ✓')+'</span></div>';
+  } else {
+    h += '<div class="empty">مفيش أصناف متسجلة للفاتورة دي</div><button class="add-item" onclick="editInvoice()">+ أضف أصناف</button>';
+  }
+  h += '<button class="inv-del" id="inv-del" onclick="deleteInvoiceFromDetail()">حذف الفاتورة</button>';
+  document.getElementById('invoice-body').innerHTML = h;
+  go('v-invoice');
+}
+function closeInvoice(){
+  if(invFrom==='v-detail'){ renderDetail(curDetailKey); go('v-detail'); } else go('v-home');
+}
+function deleteInvoiceFromDetail(){
+  var b = document.getElementById('inv-del');
+  if(b.dataset.armed){ setInvoices(invoices().filter(function(x){ return x.id!==curInvId; })); toast('اتحذفت'); closeInvoice(); }
+  else { b.dataset.armed='1'; b.textContent='اضغط تاني للتأكيد'; b.style.background='#d93025'; b.style.color='#fff'; setTimeout(function(){ if(b.isConnected){ b.dataset.armed=''; b.textContent='حذف الفاتورة'; b.style.background='#fff'; b.style.color='#d93025'; } },3000); }
+}
+function editInvoice(){
+  var inv = invoices().filter(function(x){ return x.id===curInvId; })[0];
+  if(!inv) return;
+  pendingImg = inv.img || null;
+  pendingItems = (inv.items||[]).map(function(it){ return {name:it.name||'', price:it.price}; });
+  document.getElementById('review-img-wrap').innerHTML = inv.img ? '<img src="'+inv.img+'">' : '<span style="color:#9aa0a8;font-size:13px">من غير صورة</span>';
+  document.getElementById('btn-retry').textContent='إلغاء';
+  document.getElementById('f-amount').value = inv.amount;
+  document.getElementById('f-merchant').value = inv.merchant||'';
+  document.getElementById('f-date').value = inv.date;
+  renderItemRows(); updateSumLine();
+  go('v-review');
+  editingId = inv.id;
 }
 
 /* ---------- ITEMS SECTION ---------- */
@@ -372,7 +442,7 @@ function renderItemDetail(name){
 /* ---------- REVIEW / SCAN ---------- */
 
 function pickImage(){ document.getElementById('file').click(); }
-function retake(){ pendingImg=null; pendingItems=[]; pickImage(); }
+function retake(){ if(editingId){ var id=editingId; pendingImg=null; pendingItems=[]; openInvoice(id); return; } pendingImg=null; pendingItems=[]; pickImage(); }
 
 function renderItemRows(){
   var el = document.getElementById('review-items');
@@ -408,7 +478,7 @@ function updateSumLine(){
 }
 
 function openManual(){
-  pendingImg=null; pendingItems=[];
+  editingId=null; pendingImg=null; pendingItems=[];
   document.getElementById('review-img-wrap').innerHTML='<span style="color:#9aa0a8;font-size:13px">إدخال يدوي</span>';
   document.getElementById('btn-retry').textContent='صوّر فاتورة';
   document.getElementById('f-amount').value='';
@@ -441,7 +511,7 @@ document.getElementById('file').addEventListener('change', function(e){
 });
 
 function openReviewWithImage(){
-  pendingItems=[];
+  editingId=null; pendingItems=[];
   document.getElementById('btn-retry').textContent='إعادة التصوير';
   document.getElementById('review-img-wrap').innerHTML='<img src="'+pendingImg+'"><div class="scan-badge" id="badge">جاري القراءة...</div>';
   document.getElementById('f-amount').value='';
@@ -567,6 +637,14 @@ function saveInvoice(){
   var date = document.getElementById('f-date').value || new Date().toISOString().slice(0,10);
   var items = pendingItems.map(function(it){ return {name:(it.name||'').trim(), price:parseFloat(it.price)||0}; })
                           .filter(function(it){ return it.name || it.price>0; });
+  if(editingId){
+    var lst = invoices(), eid = editingId, found = false;
+    lst.forEach(function(x){ if(x.id===eid){ x.amount=amount; x.merchant=merchant; x.date=date; x.items=items; found=true; } });
+    if(found){
+      try { setInvoices(lst); } catch(e){ toast('المساحة ممتلئة'); return; }
+      pendingImg=null; pendingItems=[]; toast('اتعدلت ✓'); openInvoice(eid); return;
+    }
+  }
   var list = invoices();
   var inv = { id: Date.now(), amount: amount, merchant: merchant, date: date, img: pendingImg||null, items: items };
   list.push(inv);
