@@ -26,7 +26,8 @@
   .total-card .amount { font-size:34px; font-weight:800; margin-top:4px; }
   .total-card .amount small { font-size:16px; font-weight:600; }
   .total-card .sub { font-size:12px; opacity:.85; margin-top:8px; }
-  .section-title { padding:6px 22px 10px; font-size:15px; font-weight:700; color:#444; }
+  .section-title { padding:8px 22px 8px; font-size:14px; font-weight:700; color:#444; display:flex; justify-content:space-between; align-items:center; }
+  .section-title .hint { font-size:11px; color:#8a8f98; font-weight:400; }
   .row { display:flex; align-items:center; background:#fff; margin:0 18px 10px; border-radius:16px; padding:13px 14px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
   .row .thumb { width:42px; height:42px; border-radius:12px; margin-left:12px; flex-shrink:0; object-fit:cover; background:#e8f5ee; }
   .row .ph { width:42px; height:42px; border-radius:12px; margin-left:12px; flex-shrink:0; background:#e8f5ee; display:flex; align-items:center; justify-content:center; color:#0b7a4b; font-weight:800; }
@@ -34,27 +35,35 @@
   .row .name { font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .row .date { font-size:11px; color:#8a8f98; margin-top:2px; }
   .row .amt { font-size:15px; font-weight:800; color:#0b7a4b; }
-  .row .del { color:#c0392b; font-size:12px; margin-right:10px; padding:6px; }
+  .row .del { color:#c0392b; font-size:12px; margin-right:10px; padding:6px; background:none; border:none; }
   .empty { text-align:center; color:#9aa0a8; font-size:13px; padding:30px 20px; }
   .fab { position:fixed; bottom:96px; left:50%; transform:translateX(-50%); background:#0b7a4b; color:#fff; border:none; border-radius:999px; padding:16px 30px; font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px; box-shadow:0 6px 18px rgba(11,122,75,.4); z-index:5; }
   .tabbar { position:fixed; bottom:0; width:100%; height:78px; background:#fff; display:flex; border-top:1px solid #eceef1; z-index:6; }
-  .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:11px; color:#9aa0a8; }
+  .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:10px; color:#9aa0a8; }
   .tab.active { color:#0b7a4b; font-weight:700; }
-  .tab svg { width:22px; height:22px; }
+  .tab svg { width:21px; height:21px; }
   .topbar { display:flex; align-items:center; padding:8px 16px; gap:14px; }
   .back { width:36px; height:36px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:0 1px 3px rgba(0,0,0,.08); border:none; }
   .title { font-size:17px; font-weight:700; }
-  .receipt { margin:14px 18px 6px; background:#fff; border-radius:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); display:flex; align-items:center; justify-content:center; min-height:200px; max-height:300px; overflow:hidden; position:relative; }
-  .receipt img { width:100%; max-height:300px; object-fit:contain; }
+  .receipt { margin:14px 18px 6px; background:#fff; border-radius:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); display:flex; align-items:center; justify-content:center; min-height:160px; max-height:260px; overflow:hidden; position:relative; }
+  .receipt img { width:100%; max-height:260px; object-fit:contain; }
   .scan-badge { position:absolute; top:12px; right:12px; background:#0b7a4b; color:#fff; font-size:11px; font-weight:700; border-radius:999px; padding:5px 12px; }
-  .fields { margin:14px 18px; }
+  .fields { margin:14px 18px 4px; }
   .field { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
   .field .flabel { font-size:11px; color:#8a8f98; margin-bottom:4px; }
   .field input { width:100%; border:none; outline:none; font-size:17px; font-weight:700; color:#1c1e21; background:transparent; font-family:inherit; }
   .field input.amt { color:#0b7a4b; font-size:22px; }
-  .actions { display:flex; gap:12px; padding:6px 18px; }
-  .btn-save { flex:1.6; background:#0b7a4b; color:#fff; border:none; border-radius:16px; padding:16px; font-size:16px; font-weight:700; box-shadow:0 6px 16px rgba(11,122,75,.35); }
-  .btn-retry { flex:1; background:#fff; color:#0b7a4b; border:1.5px solid #0b7a4b; border-radius:16px; padding:16px; font-size:15px; font-weight:700; }
+  .itemrow { display:flex; align-items:center; gap:8px; background:#fff; border-radius:12px; padding:9px 10px; margin:0 18px 8px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .itemrow input { border:none; outline:none; background:transparent; font-family:inherit; }
+  .itemrow .in { flex:1; font-size:14px; font-weight:600; min-width:0; }
+  .itemrow .ip { width:78px; font-size:14px; font-weight:700; color:#0b7a4b; text-align:left; }
+  .itemrow .idel { color:#c0392b; font-size:15px; background:none; border:none; padding:4px; }
+  .add-item { display:block; width:calc(100% - 36px); margin:2px 18px 10px; background:none; border:1.5px dashed #12a15f; color:#0b7a4b; border-radius:12px; padding:11px; font-size:13px; font-weight:700; font-family:inherit; }
+  .sum-line { margin:0 18px 10px; background:#e8f5ee; border-radius:12px; padding:11px 16px; display:none; justify-content:space-between; font-size:13px; font-weight:700; color:#0b7a4b; }
+  .sum-line.warn { background:#fef3e2; color:#a05a00; }
+  .actions { display:flex; gap:12px; padding:6px 18px 20px; }
+  .btn-save { flex:1.6; background:#0b7a4b; color:#fff; border:none; border-radius:16px; padding:16px; font-size:16px; font-weight:700; box-shadow:0 6px 16px rgba(11,122,75,.35); font-family:inherit; }
+  .btn-retry { flex:1; background:#fff; color:#0b7a4b; border:1.5px solid #0b7a4b; border-radius:16px; padding:16px; font-size:15px; font-weight:700; font-family:inherit; }
   .year-card { margin:8px 18px 14px; background:#fff; border-radius:18px; padding:16px 18px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
   .year-card .yl { font-size:13px; color:#8a8f98; }
   .year-card .yv { font-size:24px; font-weight:800; }
@@ -68,11 +77,22 @@
   .bar { height:100%; background:#12a15f; border-radius:99px; }
   .mrow .mamt { font-size:15px; font-weight:800; min-width:52px; text-align:left; }
   .note { font-size:12px; color:#8a8f98; padding:4px 22px 14px; line-height:1.8; }
-  .link { color:#0b7a4b; }
   .spinner { display:none; text-align:center; padding:10px; color:#0b7a4b; font-size:13px; font-weight:700; }
-  .toast { position:fixed; bottom:190px; left:50%; transform:translateX(-50%); background:#1c1e21; color:#fff; font-size:13px; padding:10px 20px; border-radius:999px; display:none; z-index:9; }
+  .toast { position:fixed; bottom:190px; left:50%; transform:translateX(-50%); background:#1c1e21; color:#fff; font-size:13px; padding:10px 20px; border-radius:999px; display:none; z-index:9; max-width:80%; text-align:center; }
   .manual { text-align:center; padding:10px 0 0; }
-  .manual button { background:none; border:none; color:#0b7a4b; font-size:13px; font-weight:600; text-decoration:underline; }
+  .manual button { background:none; border:none; color:#0b7a4b; font-size:13px; font-weight:600; text-decoration:underline; font-family:inherit; }
+  .search { margin:4px 18px 12px; background:#fff; border-radius:14px; padding:4px 16px; box-shadow:0 1px 2px rgba(0,0,0,.05); display:flex; align-items:center; gap:8px; }
+  .search input { flex:1; border:none; outline:none; padding:10px 0; font-size:14px; font-family:inherit; background:transparent; }
+  .top-card { margin:0 18px 12px; background:linear-gradient(135deg,#0b7a4b,#12a15f); border-radius:18px; padding:16px 18px; color:#fff; display:flex; justify-content:space-between; align-items:center; }
+  .top-card .tl { font-size:12px; opacity:.85; }
+  .top-card .tv { font-size:19px; font-weight:800; margin-top:2px; }
+  .irow { display:flex; align-items:center; background:#fff; margin:0 18px 10px; border-radius:16px; padding:13px 16px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .irow .iinfo { flex:1; min-width:0; }
+  .irow .iname { font-size:15px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .irow .imeta { font-size:11px; color:#8a8f98; margin-top:2px; }
+  .irow .itotal { text-align:left; }
+  .irow .itotal .t { font-size:16px; font-weight:800; color:#0b7a4b; }
+  .irow .itotal .l { font-size:10px; color:#8a8f98; }
 </style>
 </head>
 <body>
@@ -98,15 +118,19 @@
   <div class="receipt" id="review-img-wrap"><span style="color:#9aa0a8;font-size:13px">إدخال يدوي</span></div>
   <div class="spinner" id="spin">بيقرأ الفاتورة...</div>
   <div class="fields">
-    <div class="field"><div class="flabel">المبلغ (ريال)</div><input class="amt" id="f-amount" type="number" inputmode="decimal" step="0.01" placeholder="0.00"></div>
+    <div class="field"><div class="flabel">المبلغ (ريال)</div><input class="amt" id="f-amount" type="number" inputmode="decimal" step="0.01" placeholder="0.00" oninput="updateSumLine()"></div>
     <div class="field"><div class="flabel">المحل</div><input id="f-merchant" type="text" placeholder="اسم المحل"></div>
     <div class="field"><div class="flabel">التاريخ</div><input id="f-date" type="date"></div>
   </div>
+  <div class="section-title">الأصناف <span class="hint" id="items-hint">اختياري</span></div>
+  <div id="review-items"></div>
+  <button class="add-item" onclick="addItemRow()">+ أضف صنف</button>
+  <div class="sum-line" id="sum-line"><span>مجموع الأصناف</span><span id="sum-val"></span></div>
   <div class="actions">
     <button class="btn-save" onclick="saveInvoice()">حفظ ✓</button>
-    <button class="btn-retry" onclick="retake()">إعادة التصوير</button>
+    <button class="btn-retry" id="btn-retry" onclick="retake()">إعادة التصوير</button>
   </div>
-  <div class="note" style="margin-top:14px">القراءة بالذكاء الاصطناعي ممكن تغلط، راجع المبلغ قبل الحفظ.</div>
+  <div class="note" style="margin-top:4px">القراءة بالذكاء الاصطناعي ممكن تغلط، راجع المبلغ والأصناف قبل الحفظ.</div>
 </div>
 
 <!-- MONTHS -->
@@ -124,6 +148,25 @@
   <div id="detail-list"></div>
 </div>
 
+<!-- ITEMS -->
+<div class="view" id="v-items">
+  <div class="statuspad"></div>
+  <div class="header"><div class="appname">الأصناف</div></div>
+  <div class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa0a8" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="items-search" type="search" placeholder="ابحث عن صنف..." oninput="renderItems()">
+  </div>
+  <div id="items-top"></div>
+  <div id="items-list"></div>
+</div>
+
+<!-- ITEM DETAIL -->
+<div class="view" id="v-itemdetail">
+  <div class="statuspad"></div>
+  <div class="topbar"><button class="back" onclick="go('v-items')">→</button><div class="title" id="itemdetail-title">الصنف</div></div>
+  <div id="itemdetail-list"></div>
+</div>
+
 <!-- SETTINGS -->
 <div class="view" id="v-settings">
   <div class="statuspad"></div>
@@ -132,12 +175,12 @@
     <div class="field"><div class="flabel">مفتاح Gemini (لقراءة الفواتير بالذكاء الاصطناعي)</div><input id="f-key" type="password" placeholder="الصق المفتاح هنا"></div>
   </div>
   <div class="actions"><button class="btn-save" onclick="saveKey()">حفظ المفتاح</button></div>
-  <div class="note">المفتاح بيتحفظ على موبايلك بس ومبيتبعتش لأي حد غير Google وقت قراءة الفاتورة. من غير مفتاح تقدر تضيف الفواتير يدويًا.<br><br>كل بياناتك وصور فواتيرك محفوظة على موبايلك بس، ومفيش حساب ولا سيرفر.</div>
+  <div class="note">المفتاح بيتحفظ على موبايلك بس ومبيتبعتش لأي حد غير Google وقت قراءة الفاتورة. من غير مفتاح تقدر تضيف الفواتير والأصناف يدويًا.<br><br>كل بياناتك وصور فواتيرك محفوظة على موبايلك بس، ومفيش حساب ولا سيرفر.</div>
 </div>
 
 <button class="fab" id="fab" onclick="pickImage()">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-  صوّر فاتورة
+  أضف فاتورة
 </button>
 
 <div class="tabbar">
@@ -147,33 +190,38 @@
   <div class="tab" id="t-months" onclick="go('v-months')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
     الشهور</div>
+  <div class="tab" id="t-items" onclick="go('v-items')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    الأصناف</div>
   <div class="tab" id="t-settings" onclick="go('v-settings')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
     الإعدادات</div>
 </div>
 
-<input type="file" id="file" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="file" accept="image/*" style="display:none">
 <div class="toast" id="toast"></div>
 
 <script>
 var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 var pendingImg = null;
+var pendingItems = [];
 
 function invoices(){ try { return JSON.parse(localStorage.getItem('invoices')||'[]'); } catch(e){ return []; } }
 function setInvoices(l){ localStorage.setItem('invoices', JSON.stringify(l)); }
 function fmt(n){ return (Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}); }
 function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(function(){t.style.display='none';},2200); }
-function esc(s){ return String(s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
 function go(id){
   document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
-  var tab = id==='v-home' ? 't-home' : id==='v-months'||id==='v-detail' ? 't-months' : id==='v-settings' ? 't-settings' : null;
+  var tab = id==='v-home' ? 't-home' : id==='v-months'||id==='v-detail' ? 't-months' : id==='v-items'||id==='v-itemdetail' ? 't-items' : id==='v-settings' ? 't-settings' : null;
   if(tab) document.getElementById(tab).classList.add('active');
   document.getElementById('fab').style.display = (id==='v-home') ? 'flex' : 'none';
   if(id==='v-home') renderHome();
   if(id==='v-months') renderMonths();
+  if(id==='v-items') renderItems();
   if(id==='v-settings') document.getElementById('f-key').value = localStorage.getItem('gemini_key')||'';
 }
 
@@ -203,7 +251,8 @@ function renderHome(){
 function invoiceRow(i, canDelete){
   var d = document.createElement('div'); d.className='row';
   var img = i.img ? '<img class="thumb" src="'+i.img+'">' : '<div class="ph">'+esc((i.merchant||'؟').charAt(0))+'</div>';
-  d.innerHTML = img+'<div class="info"><div class="name">'+esc(i.merchant||'بدون اسم')+'</div><div class="date">'+i.date+'</div></div><div class="amt">'+fmt(i.amount)+'</div>';
+  var itemCount = (i.items && i.items.length) ? ' • '+i.items.length+' صنف' : '';
+  d.innerHTML = img+'<div class="info"><div class="name">'+esc(i.merchant||'بدون اسم')+'</div><div class="date">'+i.date+itemCount+'</div></div><div class="amt">'+fmt(i.amount)+'</div>';
   if(canDelete){
     var del = document.createElement('button'); del.className='del'; del.textContent='حذف';
     del.onclick=function(){
@@ -248,14 +297,118 @@ function renderDetail(k){
   rows.forEach(function(i){ el.appendChild(invoiceRow(i,true)); });
 }
 
+/* ---------- ITEMS SECTION ---------- */
+
+function allItems(){
+  var out = [];
+  invoices().forEach(function(inv){
+    (inv.items||[]).forEach(function(it){
+      var name = (it.name||'').trim();
+      var price = parseFloat(it.price)||0;
+      if(name) out.push({name:name, price:price, date:inv.date, merchant:inv.merchant||'', invId:inv.id});
+    });
+  });
+  return out;
+}
+
+function renderItems(){
+  var q = (document.getElementById('items-search').value||'').trim();
+  var items = allItems();
+  var agg = {};
+  items.forEach(function(it){
+    var k = it.name;
+    agg[k] = agg[k] || {name:k, count:0, total:0, lastPrice:0, lastDate:''};
+    agg[k].count++;
+    agg[k].total += it.price;
+    if(it.date >= agg[k].lastDate){ agg[k].lastDate = it.date; agg[k].lastPrice = it.price; }
+  });
+  var names = Object.keys(agg).sort(function(a,b){ return agg[b].total-agg[a].total; });
+  if(q) names = names.filter(function(n){ return n.indexOf(q) !== -1; });
+
+  var top = document.getElementById('items-top');
+  var now = new Date();
+  var curKey = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  var monthAgg = {};
+  items.forEach(function(it){ if(monthKey(it.date)===curKey){ monthAgg[it.name]=(monthAgg[it.name]||0)+it.price; } });
+  var topName = Object.keys(monthAgg).sort(function(a,b){return monthAgg[b]-monthAgg[a];})[0];
+  top.innerHTML = topName ? '<div class="top-card"><div><div class="tl">أكثر صنف صرفت عليه</div><div class="tv">'+esc(topName)+' • '+fmt(monthAgg[topName])+' ريال</div></div><div style="font-size:13px;opacity:.85">'+MONTHS[now.getMonth()]+'</div></div>' : '';
+
+  var el = document.getElementById('items-list');
+  el.innerHTML = names.length ? '' : '<div class="empty">'+(items.length?'مفيش صنف بالاسم ده':'لا توجد أصناف بعد. الأصناف بتتقرأ من الفواتير أو تضيفها يدويًا في شاشة المراجعة')+'</div>';
+  names.forEach(function(n){
+    var a = agg[n];
+    var d = document.createElement('div'); d.className='irow';
+    d.innerHTML = '<div class="iinfo"><div class="iname">'+esc(a.name)+'</div><div class="imeta">اتشرى '+a.count+(a.count===1?' مرة':a.count===2?' مرتين':' مرات')+' • آخر سعر '+fmt(a.lastPrice)+'</div></div><div class="itotal"><div class="t">'+fmt(a.total)+'</div><div class="l">إجمالي</div></div>';
+    d.onclick = function(){ renderItemDetail(n); go('v-itemdetail'); };
+    el.appendChild(d);
+  });
+}
+
+var curItemName = null;
+function renderItemDetail(name){
+  curItemName = name;
+  document.getElementById('itemdetail-title').textContent = name;
+  var el = document.getElementById('itemdetail-list');
+  el.innerHTML = '';
+  var rows = allItems().filter(function(it){ return it.name===name; }).sort(function(a,b){ return b.date.localeCompare(a.date); });
+  var total = 0; rows.forEach(function(r){ total+=r.price; });
+  var head = document.createElement('div');
+  head.className = 'year-card';
+  head.innerHTML = '<div class="yl">إجمالي الصرف على '+esc(name)+'</div><div class="yv">'+fmt(total)+' <small>ريال • '+rows.length+(rows.length===1?' مرة':' مرات')+'</small></div>';
+  el.appendChild(head);
+  rows.forEach(function(r){
+    var d = document.createElement('div'); d.className='irow';
+    d.innerHTML = '<div class="iinfo"><div class="iname">'+esc(r.merchant||'بدون اسم')+'</div><div class="imeta">'+r.date+'</div></div><div class="itotal"><div class="t">'+fmt(r.price)+'</div></div>';
+    el.appendChild(d);
+  });
+}
+
+/* ---------- REVIEW / SCAN ---------- */
+
 function pickImage(){ document.getElementById('file').click(); }
-function retake(){ pendingImg=null; pickImage(); }
+function retake(){ pendingImg=null; pendingItems=[]; pickImage(); }
+
+function renderItemRows(){
+  var el = document.getElementById('review-items');
+  el.innerHTML = '';
+  pendingItems.forEach(function(it, idx){
+    var d = document.createElement('div'); d.className='itemrow';
+    var ni = document.createElement('input'); ni.className='in'; ni.placeholder='اسم الصنف'; ni.value = it.name||'';
+    ni.oninput = function(){ pendingItems[idx].name = ni.value; };
+    var pi = document.createElement('input'); pi.className='ip'; pi.type='number'; pi.step='0.01'; pi.placeholder='0.00'; pi.value = it.price||'';
+    pi.oninput = function(){ pendingItems[idx].price = pi.value; updateSumLine(); };
+    var del = document.createElement('button'); del.className='idel'; del.textContent='✕';
+    del.onclick = function(){ pendingItems.splice(idx,1); renderItemRows(); };
+    d.appendChild(ni); d.appendChild(pi); d.appendChild(del);
+    el.appendChild(d);
+  });
+  document.getElementById('items-hint').textContent = pendingItems.length ? pendingItems.length+' صنف • تقدر تعدل أو تحذف' : 'اختياري';
+  updateSumLine();
+}
+
+function addItemRow(){ pendingItems.push({name:'',price:''}); renderItemRows(); }
+
+function updateSumLine(){
+  var line = document.getElementById('sum-line');
+  if(!pendingItems.length){ line.style.display='none'; return; }
+  var sum = 0, has = false;
+  pendingItems.forEach(function(it){ var p = parseFloat(it.price)||0; if(p>0) has=true; sum+=p; });
+  if(!has){ line.style.display='none'; return; }
+  line.style.display='flex';
+  var amt = parseFloat(document.getElementById('f-amount').value)||0;
+  var warn = amt>0 && Math.abs(sum-amt) > 0.02;
+  line.className = 'sum-line'+(warn?' warn':'');
+  document.getElementById('sum-val').textContent = fmt(sum)+(warn ? ' ≠ '+fmt(amt)+' (راجع الإجمالي)' : '');
+}
+
 function openManual(){
-  pendingImg=null;
+  pendingImg=null; pendingItems=[];
   document.getElementById('review-img-wrap').innerHTML='<span style="color:#9aa0a8;font-size:13px">إدخال يدوي</span>';
+  document.getElementById('btn-retry').textContent='صوّر فاتورة';
   document.getElementById('f-amount').value='';
   document.getElementById('f-merchant').value='';
   document.getElementById('f-date').value=new Date().toISOString().slice(0,10);
+  renderItemRows();
   go('v-review');
 }
 
@@ -280,10 +433,13 @@ document.getElementById('file').addEventListener('change', function(e){
 });
 
 function openReviewWithImage(){
+  pendingItems=[];
+  document.getElementById('btn-retry').textContent='إعادة التصوير';
   document.getElementById('review-img-wrap').innerHTML='<img src="'+pendingImg+'"><div class="scan-badge" id="badge">جاري القراءة...</div>';
   document.getElementById('f-amount').value='';
   document.getElementById('f-merchant').value='';
   document.getElementById('f-date').value=new Date().toISOString().slice(0,10);
+  renderItemRows();
   go('v-review');
   var key = localStorage.getItem('gemini_key');
   if(!key){ document.getElementById('badge').textContent='أدخل المبلغ يدويًا'; toast('مفيش مفتاح Gemini، دخّله من الإعدادات'); return; }
@@ -296,7 +452,7 @@ function readWithGemini(key){
     method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({
       contents:[{parts:[
-        {text:'اقرأ صورة الفاتورة دي ورجّع JSON بس بالشكل ده: {"amount": رقم الإجمالي النهائي, "merchant": "اسم المحل", "date": "YYYY-MM-DD"}. لو قيمة مش واضحة سيبها فاضية. متكتبش أي حاجة غير الـ JSON.'},
+        {text:'اقرأ صورة الفاتورة دي ورجّع JSON بس بالشكل ده: {"amount": رقم الإجمالي النهائي, "merchant": "اسم المحل", "date": "YYYY-MM-DD", "items": [{"name": "اسم الصنف", "price": رقم سعره}]}. ضمّن كل الأصناف اللي تقدر تقراها. لو قيمة مش واضحة سيبها فاضية أو قائمة فاضية. متكتبش أي حاجة غير الـ JSON.'},
         {inline_data:{mime_type:'image/jpeg', data:b64}}
       ]}],
       generationConfig:{responseMimeType:'application/json'}
@@ -311,7 +467,12 @@ function readWithGemini(key){
       if(o.amount) document.getElementById('f-amount').value = o.amount;
       if(o.merchant) document.getElementById('f-merchant').value = o.merchant;
       if(o.date && /^\d{4}-\d{2}-\d{2}/.test(o.date)) document.getElementById('f-date').value = o.date.slice(0,10);
+      if(o.items && o.items.length){
+        pendingItems = o.items.filter(function(it){ return it && (it.name||parseFloat(it.price)>0); }).map(function(it){ return {name: String(it.name||'').slice(0,80), price: it.price||''}; });
+        renderItemRows();
+      }
       badge.textContent='✓ تمت القراءة';
+      updateSumLine();
     } catch(e){
       badge.textContent='القراءة فشلت، أدخل يدويًا';
     }
@@ -325,17 +486,19 @@ function saveInvoice(){
   if(!(amount>0)){ toast('اكتب المبلغ الأول'); return; }
   var merchant = document.getElementById('f-merchant').value.trim();
   var date = document.getElementById('f-date').value || new Date().toISOString().slice(0,10);
+  var items = pendingItems.map(function(it){ return {name:(it.name||'').trim(), price:parseFloat(it.price)||0}; })
+                          .filter(function(it){ return it.name || it.price>0; });
   var list = invoices();
-  var inv = { id: Date.now(), amount: amount, merchant: merchant, date: date, img: pendingImg||null };
+  var inv = { id: Date.now(), amount: amount, merchant: merchant, date: date, img: pendingImg||null, items: items };
   list.push(inv);
   try { setInvoices(list); }
   catch(e) {
     inv.img = null;
     try { setInvoices(list); toast('المساحة ممتلئة، اتحفظت من غير الصورة'); }
     catch(e2){ toast('المساحة ممتلئة، امسح فواتير قديمة'); return; }
-    pendingImg=null; go('v-home'); return;
+    pendingImg=null; pendingItems=[]; go('v-home'); return;
   }
-  pendingImg=null;
+  pendingImg=null; pendingItems=[];
   toast('اتحفظت ✓');
   go('v-home');
 }
